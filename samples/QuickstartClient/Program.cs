@@ -1,8 +1,8 @@
-﻿using Anthropic;
-using Microsoft.Extensions.AI;
+﻿using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using ModelContextProtocol.Client;
+using OpenAI;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -41,8 +41,10 @@ foreach (var tool in tools)
     Console.WriteLine($"Connected to server with tools: {tool.Name}");
 }
 
-using var anthropicClient = new AnthropicClient(new() { ApiKey = builder.Configuration["ANTHROPIC_API_KEY"] })
-    .AsIChatClient("claude-haiku-4-5-20251001")
+// Use OpenAI instead of Anthropic
+using IChatClient openAIClient = new OpenAIClient(builder.Configuration["OPENAI_API_KEY"])
+    .GetChatClient("gpt-4o-mini")
+    .AsIChatClient()
     .AsBuilder()
     .UseFunctionInvocation()
     .Build();
@@ -50,7 +52,6 @@ using var anthropicClient = new AnthropicClient(new() { ApiKey = builder.Configu
 var options = new ChatOptions
 {
     MaxOutputTokens = 1000,
-    ModelId = "claude-haiku-4-5-20251001",
     Tools = [.. tools]
 };
 
@@ -71,7 +72,7 @@ while (Console.ReadLine() is string query && !"exit".Equals(query, StringCompari
     }
 
     messages.Add(new ChatMessage(ChatRole.User, query));
-    await foreach (var message in anthropicClient.GetStreamingResponseAsync(messages, options))
+    await foreach (var message in openAIClient.GetStreamingResponseAsync(messages, options))
     {
         Console.Write(message);
         sb.Append(message.ToString());
@@ -93,18 +94,6 @@ static void PromptForInput()
     Console.ResetColor();
 }
 
-/// <summary>
-/// Determines the command (executable) to run and the script/path to pass to it. This allows different
-/// languages/runtime environments to be used as the MCP server.
-/// </summary>
-/// <remarks>
-/// This method uses the file extension of the first argument to determine the command, if it's py, it'll run python,
-/// if it's js, it'll run node, if it's a directory or a csproj file, it'll run dotnet.
-///
-/// If no arguments are provided, it defaults to running the QuickstartWeatherServer project from the current repo.
-///
-/// This method would only be required if you're creating a generic client, such as we use for the quickstart.
-/// </remarks>
 static (string command, string[] arguments) GetCommandAndArguments(string[] args)
 {
     return args switch

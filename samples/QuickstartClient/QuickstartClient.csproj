@@ -6,10 +6,6 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <UserSecretsId>a4e20a70-5009-4b81-b5b6-780b6d43e78e</UserSecretsId>
-        <!--
-        Anthropic SDK isn't AOT compatible yet
-        <PublishAot>true</PublishAot>
-        -->
     </PropertyGroup>
 
     <ItemGroup>
@@ -17,7 +13,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Anthropic" />
+        <PackageReference Include="OpenAI" />
+        <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
         <PackageReference Include="Microsoft.Extensions.Hosting" />
         <PackageReference Include="Microsoft.Extensions.AI" />
     </ItemGroup>
